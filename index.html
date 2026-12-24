@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dynamic Image Gallery — React</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4f6fb;color:#222}
+.wrap{max-width:1050px;margin:auto;padding:28px 18px 50px}
+h1{text-align:center}.sub{text-align:center;color:#666;margin:8px 0 24px}
+.form{background:#fff;padding:18px;border-radius:12px;display:flex;gap:10px;flex-wrap:wrap;box-shadow:0 4px 16px rgba(0,0,0,.07)}
+.form input{flex:1;min-width:180px;padding:11px;border:1px solid #ccc;border-radius:8px}
+.form button,.search{padding:11px 18px}
+.form button{background:#4f46e5;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer}
+.search{width:100%;margin:18px 0;padding:11px;border:1px solid #ccc;border-radius:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.card img{width:100%;height:180px;object-fit:cover;display:block;background:linear-gradient(140deg,#a5b4fc,#f9a8d4)}
+.card .body{padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.del{background:#fee2e2;color:#b91c1c;border:none;padding:7px 13px;border-radius:7px;cursor:pointer;font-weight:bold}
+.empty{text-align:center;color:#777;padding:36px}
+.error{color:#b91c1c;width:100%}
+</style>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+</head><body>
+<div id="root"><p style="text-align:center;padding:40px;font-family:Arial">Loading... (internet needed to load React CDN)</p></div>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect } = React;
+
+const defaultImages = [
+  { id: 1, title: "Mountain View", url: "https://picsum.photos/seed/mountain/600/400" },
+  { id: 2, title: "City Lights", url: "https://picsum.photos/seed/city/600/400" },
+  { id: 3, title: "Forest Path", url: "https://picsum.photos/seed/forest/600/400" },
+  { id: 4, title: "Ocean Waves", url: "https://picsum.photos/seed/ocean/600/400" },
+  { id: 5, title: "Desert Road", url: "https://picsum.photos/seed/desert/600/400" },
+  { id: 6, title: "Village Morning", url: "https://picsum.photos/seed/village/600/400" }
+];
+
+function App() {
+  const [images, setImages] = useState(defaultImages);
+  const [title, setTitle] = useState("");
+  const [url, setUrl] = useState("");
+  const [search, setSearch] = useState("");
+  const [error, setError] = useState("");
+
+  function addImage(e) {
+    e.preventDefault();
+    if (!title.trim() || !url.trim()) {
+      setError("Please enter both a title and an image URL.");
+      return;
+    }
+    setImages([{ id: Date.now(), title: title.trim(), url: url.trim() }, ...images]);
+    setTitle(""); setUrl(""); setError("");
+  }
+
+  function deleteImage(id) {
+    setImages(images.filter((img) => img.id !== id));
+  }
+
+  const shown = images.filter((img) =>
+    img.title.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <div className="wrap">
+      <h1>Dynamic Image Gallery</h1>
+      <p className="sub">Add your own images, search by title, or delete images you do not want.</p>
+
+      <form className="form" onSubmit={addImage}>
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Image title" />
+        <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="Image URL (https://...)" />
+        <button type="submit">Add Image</button>
+        {error && <p className="error">{error}</p>}
+      </form>
+
+      <input className="search" value={search} onChange={(e) => setSearch(e.target.value)}
+             placeholder="Search images by title..." />
+
+      {shown.length === 0
+        ? <p className="empty">No images found. Try another search or add a new image.</p>
+        : <div className="grid">
+            {shown.map((img) => (
+              <div className="card" key={img.id}>
+                <img src={img.url} alt={img.title} />
+                <div className="body">
+                  <strong>{img.title}</strong>
+                  <button className="del" onClick={() => deleteImage(img.id)}>Delete</button>
+                </div>
+              </div>
+            ))}
+          </div>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body></html>
